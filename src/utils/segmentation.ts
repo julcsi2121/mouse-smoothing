@@ -7,21 +7,18 @@ export function segmentPoints(
   if (points.length === 0) return []
 
   const segments: Segment[] = []
-  let current: MousePoint[] = [points[0]]
+  let current: MousePoint[] = []
 
-  for (let i = 1; i < points.length; i++) {
-    const gap = points[i].t - points[i - 1].t
-    if (gap > config.gapThreshold) {
-      if (current.length >= config.minSegmentLength) {
-        segments.push({ points: current })
-      }
+  for (let i = 0; i < points.length; i++) {
+    if (current.length > 0 && points[i].timeStamp - current[current.length - 1].timeStamp > config.gapThreshold) {
+      segments.push({ points: [...current, points[i]] })
       current = [points[i]]
     } else {
       current.push(points[i])
     }
   }
 
-  if (current.length >= config.minSegmentLength) {
+  if (current.length > 0) {
     segments.push({ points: current })
   }
 

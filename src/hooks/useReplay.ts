@@ -8,11 +8,11 @@ const SMOOTHED_COLOR = 'rgba(249, 115, 22, 0.9)'   // orange-500
 
 function drawSegmentUpToTime(
   ctx: CanvasRenderingContext2D,
-  points: { x: number; y: number; t: number }[],
+  points: { x: number; y: number; timeStamp: number }[],
   elapsed: number,
   color: string,
 ) {
-  const visibleCount = points.findIndex((p) => p.t > elapsed)
+  const visibleCount = points.findIndex((p) => p.timeStamp > elapsed)
   const visible = visibleCount === -1 ? points : points.slice(0, visibleCount)
   if (visible.length < 2) return
 
@@ -47,7 +47,7 @@ export function useReplay(
     if (!recording) return 0
     let max = 0
     for (const seg of recording.segments) {
-      for (const p of seg.points) if (p.t > max) max = p.t
+      for (const p of seg.points) if (p.timeStamp > max) max = p.timeStamp
     }
     return max
   }, [recording])

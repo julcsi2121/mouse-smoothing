@@ -16,8 +16,8 @@ export function useRawCapture() {
   // Called on every mousemove — accumulates into a ref to avoid per-event re-renders
   const addPoint = useCallback((x: number, y: number) => {
     if (recordingStartTimeRef.current === null) return
-    const t = performance.now() - recordingStartTimeRef.current
-    pointsBufferRef.current.push({ x, y, t })
+    const timeStamp = performance.now() - recordingStartTimeRef.current
+    pointsBufferRef.current.push({ x, y, timeStamp })
   }, [])
 
   // Called when recording stops — flushes the buffer into state for processing

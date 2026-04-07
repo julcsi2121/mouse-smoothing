@@ -161,19 +161,6 @@ export function Controls({
           format={(value) => `${value} ms`}
         />
         <Slider
-          label="Min segment pts"
-          value={config.segmentation.minSegmentLength}
-          min={2}
-          max={20}
-          step={1}
-          onChange={(value) =>
-            onConfigChange({
-              ...config,
-              segmentation: { ...config.segmentation, minSegmentLength: value },
-            })
-          }
-        />
-        <Slider
           label="EMA alpha (α)"
           value={config.smoothing.alpha}
           min={0.05}

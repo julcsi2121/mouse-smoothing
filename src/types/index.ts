@@ -1,7 +1,7 @@
 export type MousePoint = {
   x: number
   y: number
-  t: number // ms from recording start
+  timeStamp: number // ms from recording start
 }
 
 export type Segment = {
@@ -16,7 +16,6 @@ export type Recording = {
 export type Config = {
   segmentation: {
     gapThreshold: number    // ms — gap between points that starts a new segment
-    minSegmentLength: number // minimum points to keep a segment
   }
   smoothing: {
     alpha: number           // EMA factor: 0 < α ≤ 1 (lower = smoother)
@@ -33,7 +32,6 @@ export type ReplayMode = {
 export const DEFAULT_CONFIG: Config = {
   segmentation: {
     gapThreshold: 100,
-    minSegmentLength: 2,
   },
   smoothing: {
     alpha: 0.3,
