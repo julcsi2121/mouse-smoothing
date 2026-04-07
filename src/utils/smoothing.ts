@@ -1,8 +1,7 @@
-import type { MousePoint, Segment } from '../types'
+import type { MousePoint } from '../types'
 
-export function applyEMA(segment: Segment, alpha: number): Segment {
-  const { points } = segment
-  if (points.length < 2) return { points: [...points] }
+export function applyEMA(points: MousePoint[], alpha: number): MousePoint[] {
+  if (points.length < 2) return [...points]
 
   const forward: MousePoint[] = [points[0]]
   for (let i = 1; i < points.length; i++) {
@@ -33,5 +32,5 @@ export function applyEMA(segment: Segment, alpha: number): Segment {
   smoothed[0] = { ...points[0] }
   smoothed[last] = { ...points[last] }
 
-  return { points: smoothed }
+  return smoothed
 }

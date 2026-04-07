@@ -30,7 +30,7 @@ function drawSegmentUpToTime(
 
 export function useReplay(
   canvasRef: React.RefObject<HTMLCanvasElement | null>,
-  recording: Recording | null,
+  recording: Recording,
   mode: ReplayMode,
 ) {
   const [replayStatus, setReplayStatus] = useState<ReplayStatus>('idle')
@@ -44,10 +44,9 @@ export function useReplay(
   modeRef.current = mode
 
   const duration = useMemo(() => {
-    if (!recording) return 0
     let max = 0
     for (const seg of recording.segments) {
-      for (const p of seg.points) if (p.timeStamp > max) max = p.timeStamp
+      for (const p of seg) if (p.timeStamp > max) max = p.timeStamp
     }
     return max
   }, [recording])
@@ -55,7 +54,7 @@ export function useReplay(
   const draw = useCallback(
     (elapsed: number) => {
       const canvas = canvasRef.current
-      if (!canvas || !recording) return
+      if (!canvas) return
       const ctx = canvas.getContext('2d')
       if (!ctx) return
 
@@ -66,13 +65,13 @@ export function useReplay(
 
       if (showOriginal) {
         for (const seg of recording.segments) {
-          drawSegmentUpToTime(ctx, seg.points, elapsed, ORIGINAL_COLOR)
+          drawSegmentUpToTime(ctx, seg, elapsed, ORIGINAL_COLOR)
         }
       }
 
-      if (showSmoothed && recording.smoothedSegments) {
+      if (showSmoothed) {
         for (const seg of recording.smoothedSegments) {
-          drawSegmentUpToTime(ctx, seg.points, elapsed, SMOOTHED_COLOR)
+          drawSegmentUpToTime(ctx, seg, elapsed, SMOOTHED_COLOR)
         }
       }
     },
@@ -102,11 +101,10 @@ export function useReplay(
   )
 
   const play = useCallback(() => {
-    if (!recording) return
     setReplayStatus('playing')
     replayStartTimeRef.current = performance.now()
     rafRef.current = requestAnimationFrame(tick)
-  }, [recording, tick])
+  }, [tick])
 
   const reset = useCallback(() => {
     if (rafRef.current !== null) {

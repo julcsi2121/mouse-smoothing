@@ -1,15 +1,17 @@
-import { useCallback } from 'react'
-import type { Recording, RecordingState, ReplayMode } from '../types'
+import { useState, useCallback } from 'react'
+import type { Recording, RecordingPhase, ReplayMode } from '../types'
 import { ReplayCanvas } from './ReplayCanvas'
+import { Toggle } from './Toggle'
 
 type Props = {
-  recordingPhase: RecordingState
-  recording: Recording | null
-  mode: ReplayMode
+  recordingPhase: RecordingPhase
+  recording: Recording
   onMouseMove: (x: number, y: number) => void
 }
 
-export function RecordingArea({ recordingPhase, recording, mode, onMouseMove }: Props) {
+export function RecordingArea({ recordingPhase, recording, onMouseMove }: Props) {
+  const [mode, setMode] = useState<ReplayMode>({ showOriginal: true, showSmoothed: true })
+
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
       if (recordingPhase !== 'recording') return
@@ -37,8 +39,24 @@ export function RecordingArea({ recordingPhase, recording, mode, onMouseMove }: 
         </div>
       )}
 
-      {recordingPhase === 'recorded' && recording && (
-        <ReplayCanvas recording={recording} mode={mode} />
+      {recordingPhase === 'recorded' && (
+        <>
+          <ReplayCanvas recording={recording} mode={mode} />
+          <div className="absolute top-3 right-3 flex items-center gap-4 bg-white/80 backdrop-blur-sm rounded px-3 py-1.5">
+            <Toggle
+              label="Original"
+              color="rgb(59,130,246)"
+              checked={mode.showOriginal}
+              onChange={(checked) => setMode({ ...mode, showOriginal: checked })}
+            />
+            <Toggle
+              label="Smoothed"
+              color="rgb(249,115,22)"
+              checked={mode.showSmoothed}
+              onChange={(checked) => setMode({ ...mode, showSmoothed: checked })}
+            />
+          </div>
+        </>
       )}
     </div>
   )

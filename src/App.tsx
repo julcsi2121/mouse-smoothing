@@ -1,18 +1,16 @@
 import { useState, useCallback } from 'react'
 import { DEFAULT_CONFIG } from './types'
-import type { Config, RecordingState, ReplayMode } from './types'
-import { useRawCapture } from './hooks/useRawCapture'
+import type { Config, RecordingPhase } from './types'
+import { useCapture } from './hooks/useCapture'
 import { useProcessing } from './hooks/useProcessing'
 import { RecordingArea } from './components/RecordingArea'
 import { Controls } from './components/Controls'
 
 export default function App() {
   const [config, setConfig] = useState<Config>(DEFAULT_CONFIG)
-  const [mode, setMode] = useState<ReplayMode>({ showOriginal: true, showSmoothed: true })
+  const [recordingPhase, setRecordingPhase] = useState<RecordingPhase>('idle')
 
-  const [recordingPhase, setRecordingPhase] = useState<RecordingState>('idle')
-  const { rawPoints, startCapture, addPoint, stopCapture, reset: resetCapture } = useRawCapture()
-
+  const { rawPoints, startCapture, addPoint, stopCapture, resetCapture } = useCapture()
   const recording = useProcessing(rawPoints, config)
 
   const handleStart = useCallback(() => {
@@ -38,19 +36,16 @@ export default function App() {
         <RecordingArea
           recordingPhase={recordingPhase}
           recording={recording}
-          mode={mode}
           onMouseMove={addPoint}
         />
 
         <Controls
           recordingPhase={recordingPhase}
           config={config}
-          mode={mode}
           onStart={handleStart}
           onStop={handleStop}
           onReset={handleReset}
           onConfigChange={setConfig}
-          onModeChange={setMode}
         />
       </div>
     </div>
