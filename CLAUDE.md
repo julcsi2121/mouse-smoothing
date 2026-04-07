@@ -28,7 +28,6 @@ src/
 │   ├── segmentation.ts     # segmentPoints() — splits raw points on time gaps
 │   └── smoothing.ts        # applyEMA() — EMA smoothing per segment
 ├── hooks/
-│   ├── useRecordingState.ts  # State machine: idle | recording | recorded
 │   ├── useRawCapture.ts      # Accumulates MousePoint[] during recording
 │   ├── useProcessing.ts      # Memoized: raw points + config → Recording
 │   └── useReplay.ts          # rAF animation loop, draws to Canvas

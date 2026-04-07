@@ -1,7 +1,6 @@
 import { useState, useCallback } from 'react'
 import { DEFAULT_CONFIG } from './types'
-import type { Config, ReplayMode } from './types'
-import { useRecordingState } from './hooks/useRecordingState'
+import type { Config, RecordingState, ReplayMode } from './types'
 import { useRawCapture } from './hooks/useRawCapture'
 import { useProcessing } from './hooks/useProcessing'
 import { RecordingArea } from './components/RecordingArea'
@@ -11,25 +10,25 @@ export default function App() {
   const [config, setConfig] = useState<Config>(DEFAULT_CONFIG)
   const [mode, setMode] = useState<ReplayMode>({ showOriginal: true, showSmoothed: true })
 
-  const { recordingPhase, start, stop, reset } = useRecordingState()
+  const [recordingPhase, setRecordingPhase] = useState<RecordingState>('idle')
   const { rawPoints, startCapture, addPoint, stopCapture, reset: resetCapture } = useRawCapture()
 
   const recording = useProcessing(rawPoints, config)
 
   const handleStart = useCallback(() => {
     startCapture()
-    start()
-  }, [startCapture, start])
+    setRecordingPhase('recording')
+  }, [startCapture])
 
   const handleStop = useCallback(() => {
     stopCapture()
-    stop()
-  }, [stopCapture, stop])
+    setRecordingPhase('recorded')
+  }, [stopCapture])
 
   const handleReset = useCallback(() => {
     resetCapture()
-    reset()
-  }, [resetCapture, reset])
+    setRecordingPhase('idle')
+  }, [resetCapture])
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-6">
