@@ -15,11 +15,14 @@ export type Config = {
 }
 
 export type RecordingPhase = 'idle' | 'recording' | 'recorded'
+<<<<<<< HEAD
 
 export type ReplayMode = {
   showOriginal: boolean
   showSmoothed: boolean
 }
+=======
+>>>>>>> claude/wonderful-morse
 
 export const DEFAULT_CONFIG: Config = {
   gapThreshold: 100,

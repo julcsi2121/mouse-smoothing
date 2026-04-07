@@ -1,6 +1,12 @@
 import type { Config, RecordingPhase } from '../types'
+<<<<<<< HEAD
 
 type Props = {
+=======
+import { Slider } from './Slider'
+
+type ControlProps = {
+>>>>>>> claude/wonderful-morse
   recordingPhase: RecordingPhase
   config: Config
   onStart: () => void
@@ -11,6 +17,7 @@ type Props = {
 
 const BUTTON_BASE = 'px-4 py-2 text-sm font-medium rounded transition-colors'
 
+<<<<<<< HEAD
 function Slider({
   label,
   value,
@@ -47,6 +54,8 @@ function Slider({
   )
 }
 
+=======
+>>>>>>> claude/wonderful-morse
 export function Controls({
   recordingPhase,
   config,
@@ -54,7 +63,11 @@ export function Controls({
   onStop,
   onReset,
   onConfigChange,
+<<<<<<< HEAD
 }: Props) {
+=======
+}: ControlProps) {
+>>>>>>> claude/wonderful-morse
   return (
     <div className="flex flex-col gap-4 p-4 bg-white border border-gray-200 rounded-lg">
       <div className="flex items-center gap-2">

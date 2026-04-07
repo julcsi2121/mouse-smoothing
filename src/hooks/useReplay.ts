@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react'
-import type { Recording, ReplayMode } from '../types'
+import type { Recording } from '../types'
 
 export type ReplayStatus = 'idle' | 'playing' | 'finished'
 
@@ -31,17 +31,23 @@ function drawSegmentUpToTime(
 export function useReplay(
   canvasRef: React.RefObject<HTMLCanvasElement | null>,
   recording: Recording,
+<<<<<<< HEAD
   mode: ReplayMode,
+=======
+  showOriginal: boolean,
+  showSmoothed: boolean,
+>>>>>>> claude/wonderful-morse
 ) {
   const [replayStatus, setReplayStatus] = useState<ReplayStatus>('idle')
   const replayStartTimeRef = useRef<number | null>(null)
   const rafRef = useRef<number | null>(null)
   const lastElapsedRef = useRef(0)
 
-  // Keep mode in a ref so draw() doesn't need to re-capture it on every mode change,
-  // allowing draw to stay stable while still reading the latest mode value
-  const modeRef = useRef(mode)
-  modeRef.current = mode
+  // Keep visibility in refs so draw() stays stable while reading the latest values
+  const showOriginalRef = useRef(showOriginal)
+  showOriginalRef.current = showOriginal
+  const showSmoothedRef = useRef(showSmoothed)
+  showSmoothedRef.current = showSmoothed
 
   const duration = useMemo(() => {
     let max = 0
@@ -61,15 +67,17 @@ export function useReplay(
       lastElapsedRef.current = elapsed
       ctx.clearRect(0, 0, canvas.width, canvas.height)
 
-      const { showOriginal, showSmoothed } = modeRef.current
-
-      if (showOriginal) {
+      if (showOriginalRef.current) {
         for (const seg of recording.segments) {
           drawSegmentUpToTime(ctx, seg, elapsed, ORIGINAL_COLOR)
         }
       }
 
+<<<<<<< HEAD
       if (showSmoothed) {
+=======
+      if (showSmoothedRef.current) {
+>>>>>>> claude/wonderful-morse
         for (const seg of recording.smoothedSegments) {
           drawSegmentUpToTime(ctx, seg, elapsed, SMOOTHED_COLOR)
         }
@@ -117,12 +125,12 @@ export function useReplay(
     canvas?.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height)
   }, [canvasRef])
 
-  // Redraw when mode toggles — modeRef is already updated so draw reads the new value
+  // Redraw when visibility toggles
   useEffect(() => {
     if (lastElapsedRef.current > 0) {
       draw(lastElapsedRef.current)
     }
-  }, [mode, draw])
+  }, [showOriginal, showSmoothed, draw])
 
   useEffect(() => {
     return () => {

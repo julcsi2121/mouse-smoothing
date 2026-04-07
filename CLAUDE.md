@@ -26,26 +26,27 @@ src/
 ├── types/index.ts          # All shared types + DEFAULT_CONFIG
 ├── utils/
 │   ├── segmentation.ts     # segmentPoints() — splits raw points on time gaps
-│   └── smoothing.ts        # applyEMA() — EMA smoothing per segment
+│   └── smoothing.ts        # applyEMA() — bidirectional EMA smoothing per segment
 ├── hooks/
-│   ├── useRawCapture.ts      # Accumulates MousePoint[] during recording
-│   ├── useProcessing.ts      # Memoized: raw points + config → Recording
-│   └── useReplay.ts          # rAF animation loop, draws to Canvas
+│   ├── useCapture.ts       # Accumulates MousePoint[] during recording (ref-buffered)
+│   ├── useProcessing.ts    # Memoized: raw points + config → Recording
+│   └── useReplay.ts        # rAF animation loop, draws to Canvas
 ├── components/
-│   ├── RecordingArea.tsx   # Capture div + recording indicator
+│   ├── RecordingArea.tsx   # Capture div + recording indicator + visibility toggles
 │   ├── ReplayCanvas.tsx    # Canvas overlay with Play/Stop/Reset
-│   └── Controls.tsx        # Buttons + mode toggles + config sliders
-└── App.tsx                 # Wires all hooks and components together
+│   ├── Controls.tsx        # Recording buttons + config sliders
+│   ├── Slider.tsx          # Reusable range slider
+│   └── Toggle.tsx          # Reusable checkbox toggle
+└── App.tsx                 # Wires hooks and components together
 ```
 
 ## Key types
 
 ```ts
-MousePoint  = { x, y, t }          // t = ms from recording start
-Segment     = { points: MousePoint[] }
-Recording   = { segments, smoothedSegments? }
-Config      = { segmentation: { gapThreshold, minSegmentLength }, smoothing: { alpha } }
-ReplayMode  = { showOriginal, showSmoothed }
+MousePoint     = { x, y, timeStamp }       // timeStamp = ms from recording start
+Recording      = { segments: MousePoint[][], smoothedSegments: MousePoint[][] }
+Config         = { gapThreshold, alpha }
+RecordingPhase = 'idle' | 'recording' | 'recorded'
 ```
 
 ## Conventions

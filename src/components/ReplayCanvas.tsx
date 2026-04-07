@@ -1,16 +1,17 @@
 import { useRef, useEffect } from 'react'
-import type { Recording, ReplayMode } from '../types'
+import type { Recording } from '../types'
 import { useReplay } from '../hooks/useReplay'
 
 type Props = {
   recording: Recording
-  mode: ReplayMode
+  showOriginal: boolean
+  showSmoothed: boolean
 }
 
-export function ReplayCanvas({ recording, mode }: Props) {
+export function ReplayCanvas({ recording, showOriginal, showSmoothed }: Props) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const containerRef = useRef<HTMLDivElement | null>(null)
-  const { play, reset, redraw, replayStatus } = useReplay(canvasRef, recording, mode)
+  const { play, reset, redraw, replayStatus } = useReplay(canvasRef, recording, showOriginal, showSmoothed)
 
   // Keep a stable ref to redraw so the ResizeObserver always calls the latest version
   const redrawRef = useRef(redraw)

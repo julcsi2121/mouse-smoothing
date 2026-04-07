@@ -1,5 +1,9 @@
 import { useState, useCallback } from 'react'
+<<<<<<< HEAD
 import type { Recording, RecordingPhase, ReplayMode } from '../types'
+=======
+import type { Recording, RecordingPhase } from '../types'
+>>>>>>> claude/wonderful-morse
 import { ReplayCanvas } from './ReplayCanvas'
 import { Toggle } from './Toggle'
 
@@ -10,7 +14,12 @@ type Props = {
 }
 
 export function RecordingArea({ recordingPhase, recording, onMouseMove }: Props) {
+<<<<<<< HEAD
   const [mode, setMode] = useState<ReplayMode>({ showOriginal: true, showSmoothed: true })
+=======
+  const [showOriginal, setShowOriginal] = useState(true)
+  const [showSmoothed, setShowSmoothed] = useState(true)
+>>>>>>> claude/wonderful-morse
 
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
@@ -41,19 +50,33 @@ export function RecordingArea({ recordingPhase, recording, onMouseMove }: Props)
 
       {recordingPhase === 'recorded' && (
         <>
+<<<<<<< HEAD
           <ReplayCanvas recording={recording} mode={mode} />
+=======
+          <ReplayCanvas recording={recording} showOriginal={showOriginal} showSmoothed={showSmoothed} />
+>>>>>>> claude/wonderful-morse
           <div className="absolute top-3 right-3 flex items-center gap-4 bg-white/80 backdrop-blur-sm rounded px-3 py-1.5">
             <Toggle
               label="Original"
               color="rgb(59,130,246)"
+<<<<<<< HEAD
               checked={mode.showOriginal}
               onChange={(checked) => setMode({ ...mode, showOriginal: checked })}
+=======
+              checked={showOriginal}
+              onChange={setShowOriginal}
+>>>>>>> claude/wonderful-morse
             />
             <Toggle
               label="Smoothed"
               color="rgb(249,115,22)"
+<<<<<<< HEAD
               checked={mode.showSmoothed}
               onChange={(checked) => setMode({ ...mode, showSmoothed: checked })}
+=======
+              checked={showSmoothed}
+              onChange={setShowSmoothed}
+>>>>>>> claude/wonderful-morse
             />
           </div>
         </>
