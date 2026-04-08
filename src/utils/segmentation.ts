@@ -1,9 +1,9 @@
 import type { MousePoint } from '../types'
 
 export function segmentPoints(
-  points: MousePoint[],
+  points: readonly MousePoint[],
   gapThreshold: number,
-): MousePoint[][] {
+): readonly MousePoint[][] {
   if (points.length === 0) return []
 
   const segments: MousePoint[][] = []

@@ -1,7 +1,13 @@
 import { useState, useRef, useCallback } from 'react'
 import type { MousePoint } from '../types'
 
-export function useCapture() {
+export function useCapture(): {
+  rawPoints: MousePoint[]
+  startCapture: () => void
+  addPoint: (x: number, y: number) => void
+  stopCapture: () => void
+  resetCapture: () => void
+} {
   const [rawPoints, setRawPoints] = useState<MousePoint[]>([])
   const recordingStartTimeRef = useRef<number | null>(null)
   const pointsBufferRef = useRef<MousePoint[]>([])

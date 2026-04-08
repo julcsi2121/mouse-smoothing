@@ -1,6 +1,6 @@
 import type { MousePoint } from '../types'
 
-export function applyEMA(points: MousePoint[], alpha: number): MousePoint[] {
+export function applyEMA(points: readonly MousePoint[], alpha: number): MousePoint[] {
   if (points.length < 2) return [...points]
 
   const forward: MousePoint[] = [points[0]]

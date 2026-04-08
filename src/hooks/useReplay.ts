@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState, useCallback, useMemo } from 'react'
-import type { Recording } from '../types'
+import type { MousePoint, Recording } from '../types'
 
 export type ReplayStatus = 'idle' | 'playing' | 'finished'
 
@@ -8,7 +8,7 @@ const SMOOTHED_COLOR = 'rgba(249, 115, 22, 0.9)'   // orange-500
 
 function drawSegmentUpToTime(
   ctx: CanvasRenderingContext2D,
-  points: { x: number; y: number; timeStamp: number }[],
+  points: readonly MousePoint[],
   elapsed: number,
   color: string,
 ) {
@@ -33,7 +33,12 @@ export function useReplay(
   recording: Recording,
   showOriginal: boolean,
   showSmoothed: boolean,
-) {
+): {
+  play: () => void
+  reset: () => void
+  redraw: () => void
+  replayStatus: ReplayStatus
+} {
   const [replayStatus, setReplayStatus] = useState<ReplayStatus>('idle')
   const rafRef = useRef<number | null>(null)
   const lastElapsedRef = useRef(0)
@@ -100,7 +105,7 @@ export function useReplay(
     lastElapsedRef.current = 0
     const canvas = canvasRef.current
     canvas?.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height)
-  }, [canvasRef])
+  }, [])
 
   const redraw = useCallback(() => setRedrawToken((t) => t + 1), [])
 

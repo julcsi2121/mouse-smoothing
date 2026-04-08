@@ -1,22 +1,22 @@
 export type MousePoint = {
-  x: number
-  y: number
-  timeStamp: number // ms from recording start
+  readonly x: number
+  readonly y: number
+  readonly timeStamp: number // ms from recording start
 }
 
 export type Recording = {
-  segments: MousePoint[][]
-  smoothedSegments: MousePoint[][]
+  readonly segments: readonly (readonly MousePoint[])[]
+  readonly smoothedSegments: readonly (readonly MousePoint[])[]
 }
 
 export type Config = {
-  gapThreshold: number    // ms — gap between points that starts a new segment
-  alpha: number           // EMA factor: 0 < α ≤ 1 (lower = smoother)
+  readonly gapThreshold: number    // ms — gap between points that starts a new segment
+  readonly alpha: number           // EMA factor: 0 < α ≤ 1 (lower = smoother)
 }
 
 export type RecordingPhase = 'idle' | 'recording' | 'recorded'
 
-export const DEFAULT_CONFIG: Config = {
+export const DEFAULT_CONFIG = {
   gapThreshold: 100,
   alpha: 0.3,
-}
+} as const satisfies Config
