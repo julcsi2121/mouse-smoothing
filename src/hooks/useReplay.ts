@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback, useMemo } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, useCallback, useMemo } from 'react'
 import type { Recording } from '../types'
 
 export type ReplayStatus = 'idle' | 'playing' | 'finished'
@@ -31,112 +31,78 @@ function drawSegmentUpToTime(
 export function useReplay(
   canvasRef: React.RefObject<HTMLCanvasElement | null>,
   recording: Recording,
-<<<<<<< HEAD
-  mode: ReplayMode,
-=======
   showOriginal: boolean,
   showSmoothed: boolean,
->>>>>>> claude/wonderful-morse
 ) {
   const [replayStatus, setReplayStatus] = useState<ReplayStatus>('idle')
-  const replayStartTimeRef = useRef<number | null>(null)
   const rafRef = useRef<number | null>(null)
   const lastElapsedRef = useRef(0)
-
-  // Keep visibility in refs so draw() stays stable while reading the latest values
-  const showOriginalRef = useRef(showOriginal)
-  showOriginalRef.current = showOriginal
-  const showSmoothedRef = useRef(showSmoothed)
-  showSmoothedRef.current = showSmoothed
+  const [redrawToken, setRedrawToken] = useState(0)
 
   const duration = useMemo(() => {
-    let max = 0
-    for (const seg of recording.segments) {
-      for (const p of seg) if (p.timeStamp > max) max = p.timeStamp
-    }
-    return max
+    const all = recording.segments.flat()
+    return all.length ? Math.max(...all.map((p) => p.timeStamp)) : 0
   }, [recording])
 
-  const draw = useCallback(
-    (elapsed: number) => {
-      const canvas = canvasRef.current
-      if (!canvas) return
-      const ctx = canvas.getContext('2d')
-      if (!ctx) return
+  const draw = useEffectEvent((elapsed: number) => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
 
-      lastElapsedRef.current = elapsed
-      ctx.clearRect(0, 0, canvas.width, canvas.height)
+    lastElapsedRef.current = elapsed
+    ctx.clearRect(0, 0, canvas.width, canvas.height)
 
-      if (showOriginalRef.current) {
-        for (const seg of recording.segments) {
-          drawSegmentUpToTime(ctx, seg, elapsed, ORIGINAL_COLOR)
-        }
+    if (showOriginal) {
+      for (const seg of recording.segments) {
+        drawSegmentUpToTime(ctx, seg, elapsed, ORIGINAL_COLOR)
       }
+    }
 
-<<<<<<< HEAD
-      if (showSmoothed) {
-=======
-      if (showSmoothedRef.current) {
->>>>>>> claude/wonderful-morse
-        for (const seg of recording.smoothedSegments) {
-          drawSegmentUpToTime(ctx, seg, elapsed, SMOOTHED_COLOR)
-        }
+    if (showSmoothed) {
+      for (const seg of recording.smoothedSegments) {
+        drawSegmentUpToTime(ctx, seg, elapsed, SMOOTHED_COLOR)
       }
-    },
-    [canvasRef, recording],
-  )
+    }
+  })
 
-  // Redraws at the last known elapsed — used when mode toggles or canvas resizes
-  const redraw = useCallback(() => {
-    draw(lastElapsedRef.current)
-  }, [draw])
+  useEffect(() => {
+    if (replayStatus !== 'playing') return
 
-  const tick = useCallback(
-    (now: number) => {
-      if (replayStartTimeRef.current === null) return
-      const elapsed = now - replayStartTimeRef.current
+    const startTime = performance.now()
 
+    const tick = (now: number) => {
+      const elapsed = now - startTime
       if (elapsed >= duration) {
         draw(duration)
         setReplayStatus('finished')
         return
       }
-
       draw(elapsed)
       rafRef.current = requestAnimationFrame(tick)
-    },
-    [draw, duration],
-  )
+    }
 
-  const play = useCallback(() => {
-    setReplayStatus('playing')
-    replayStartTimeRef.current = performance.now()
     rafRef.current = requestAnimationFrame(tick)
-  }, [tick])
+    return () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
+    }
+  }, [replayStatus, duration])
+
+  // Redraw when visibility toggles or on explicit redraw request
+  useEffect(() => {
+    if (lastElapsedRef.current > 0) draw(lastElapsedRef.current)
+  }, [showOriginal, showSmoothed, redrawToken])
+
+  const play = useCallback(() => setReplayStatus('playing'), [])
 
   const reset = useCallback(() => {
-    if (rafRef.current !== null) {
-      cancelAnimationFrame(rafRef.current)
-      rafRef.current = null
-    }
     setReplayStatus('idle')
     lastElapsedRef.current = 0
     const canvas = canvasRef.current
     canvas?.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height)
   }, [canvasRef])
 
-  // Redraw when visibility toggles
-  useEffect(() => {
-    if (lastElapsedRef.current > 0) {
-      draw(lastElapsedRef.current)
-    }
-  }, [showOriginal, showSmoothed, draw])
-
-  useEffect(() => {
-    return () => {
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
-    }
-  }, [])
+  const redraw = useCallback(() => setRedrawToken((t) => t + 1), [])
 
   return { play, reset, redraw, replayStatus }
 }

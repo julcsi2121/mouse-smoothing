@@ -8,14 +8,16 @@ type Props = {
   showSmoothed: boolean
 }
 
+const buttonConfig = {
+  idle:     { label: 'Play',  action: 'play' },
+  playing:  { label: 'Stop',  action: 'reset' },
+  finished: { label: 'Reset', action: 'reset' },
+} as const
+
 export function ReplayCanvas({ recording, showOriginal, showSmoothed }: Props) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const containerRef = useRef<HTMLDivElement | null>(null)
   const { play, reset, redraw, replayStatus } = useReplay(canvasRef, recording, showOriginal, showSmoothed)
-
-  // Keep a stable ref to redraw so the ResizeObserver always calls the latest version
-  const redrawRef = useRef(redraw)
-  redrawRef.current = redraw
 
   useEffect(() => {
     const container = containerRef.current
@@ -25,37 +27,26 @@ export function ReplayCanvas({ recording, showOriginal, showSmoothed }: Props) {
     const observer = new ResizeObserver(() => {
       canvas.width = container.offsetWidth
       canvas.height = container.offsetHeight
-      redrawRef.current()
+      redraw()
     })
 
     observer.observe(container)
-    canvas.width = container.offsetWidth
-    canvas.height = container.offsetHeight
-
     return () => observer.disconnect()
-  }, [])
+  }, [redraw])
+
+  const { label, action } = buttonConfig[replayStatus]
 
   return (
     <div ref={containerRef} className="absolute inset-0 pointer-events-none">
       <canvas ref={canvasRef} className="absolute inset-0" />
 
       <div className="absolute bottom-3 right-3 flex gap-2 pointer-events-auto">
-        {replayStatus !== 'playing' && (
-          <button
-            onClick={replayStatus === 'finished' ? reset : play}
-            className="px-3 py-1.5 text-sm bg-white border border-gray-200 rounded shadow-sm hover:bg-gray-50 transition-colors"
-          >
-            {replayStatus === 'finished' ? 'Reset' : 'Play'}
-          </button>
-        )}
-        {replayStatus === 'playing' && (
-          <button
-            onClick={reset}
-            className="px-3 py-1.5 text-sm bg-white border border-gray-200 rounded shadow-sm hover:bg-gray-50 transition-colors"
-          >
-            Stop
-          </button>
-        )}
+        <button
+          onClick={action === 'play' ? play : reset}
+          className="px-3 py-1.5 text-sm bg-white border border-gray-200 rounded shadow-sm hover:bg-gray-50 transition-colors"
+        >
+          {label}
+        </button>
       </div>
     </div>
   )

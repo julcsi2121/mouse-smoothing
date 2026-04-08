@@ -1,12 +1,7 @@
 import type { Config, RecordingPhase } from '../types'
-<<<<<<< HEAD
-
-type Props = {
-=======
 import { Slider } from './Slider'
 
 type ControlProps = {
->>>>>>> claude/wonderful-morse
   recordingPhase: RecordingPhase
   config: Config
   onStart: () => void
@@ -17,45 +12,6 @@ type ControlProps = {
 
 const BUTTON_BASE = 'px-4 py-2 text-sm font-medium rounded transition-colors'
 
-<<<<<<< HEAD
-function Slider({
-  label,
-  value,
-  min,
-  max,
-  step,
-  onChange,
-  format,
-}: {
-  label: string
-  value: number
-  min: number
-  max: number
-  step: number
-  onChange: (value: number) => void
-  format?: (value: number) => string
-}) {
-  return (
-    <div className="flex items-center gap-3">
-      <span className="w-36 text-sm text-gray-600 shrink-0">{label}</span>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="flex-1 accent-blue-500"
-      />
-      <span className="w-14 text-right text-sm text-gray-500 tabular-nums">
-        {format ? format(value) : value}
-      </span>
-    </div>
-  )
-}
-
-=======
->>>>>>> claude/wonderful-morse
 export function Controls({
   recordingPhase,
   config,
@@ -63,11 +19,7 @@ export function Controls({
   onStop,
   onReset,
   onConfigChange,
-<<<<<<< HEAD
-}: Props) {
-=======
 }: ControlProps) {
->>>>>>> claude/wonderful-morse
   return (
     <div className="flex flex-col gap-4 p-4 bg-white border border-gray-200 rounded-lg">
       <div className="flex items-center gap-2">
